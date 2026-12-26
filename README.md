@@ -3,155 +3,125 @@
 **A Local AI Assistant & Knowledge Base**  
 **Developed by Amir H. Ghafari**
 
-LuRAG is a command-line AI assistant and local knowledge base. It indexes PDF documents and ZIM archives, retrieves relevant passages using full-text and embedding-based search, and sends the selected evidence to a compatible chat model through an HTTP API.
+LuRAG is a command-line AI assistant and local knowledge base. It indexes PDF documents and ZIM archives, retrieves relevant passages using full-text and embedding-based search, and sends the selected context to a chat model through a local API.
 
-This guide explains how to download, install, configure, and start using LuRAG.
+LuRAG is distributed as a ready-to-use application. **This repository provides prebuilt releases; building LuRAG from source is not part of the end-user installation process.**
 
 ## Features
 
-- PDF and ZIM document indexing
-- Optional OCR for scanned PDF pages using Tesseract
-- SQLite-based knowledge-base storage
-- Full-text and vector-based hybrid retrieval
-- Configurable chat and embedding models
-- Medical and general answer modes
-- Multiple databases and persistent chats
-- Per-chat source inclusion and exclusion
-- Evidence references and PDF coordinates
-- Command completion and contextual command help
+- Index PDF documents and ZIM archives.
+- Search indexed material using lexical and vector retrieval.
+- Generate answers using a locally running chat model.
+- Keep databases, chats, configuration, and history on your computer.
+- Optionally use Tesseract OCR to extract text from scanned PDF pages.
+- Manage multiple databases, chats, and source scopes from the command line.
 
-LuRAG is an application, not a model runtime. You must provide a compatible chat model and embedding model through a local or network-accessible API.
+## Requirements
 
----
+Before using LuRAG, you need:
 
-## 1. System Requirements
+- A supported release of LuRAG for your operating system.
+- [Docker Desktop](https://docs.docker.com/desktop/) or [Docker Engine](https://docs.docker.com/engine/install/) with [Docker Model Runner](https://docs.docker.com/ai/model-runner/) enabled.
+- One chat model and one embedding model downloaded through Docker Model Runner.
+- A PDF or ZIM file you want to index.
 
-### Required
+LuRAG does not include Docker, model weights, or model runtimes. Model downloads can be large and require an internet connection. Once downloaded, models are stored locally by Docker Model Runner.
 
-- A supported operating system and CPU architecture for which a LuRAG release is available.
-- A compatible chat model API.
-- A compatible embedding model API.
-- Sufficient disk space for databases, documents, and model files.
+## 1. Install and enable Docker Model Runner
 
-### Optional
+### Docker Desktop (Windows and macOS)
 
-- Tesseract OCR and English language data if you intend to index scanned PDF pages.
-- A compatible local model runtime such as Ollama.
+1. Install and start [Docker Desktop](https://docs.docker.com/desktop/).
+2. Open Docker Desktop settings and go to **AI**.
+3. Enable **Docker Model Runner**.
+4. Enable **Host-side TCP support** so LuRAG can connect to the local API at `localhost:12434`.
+5. Apply the settings and make sure Docker Desktop is running.
 
-**Important:** LuRAG is distributed as a prebuilt application. Users should download and run the official release package. Building or compiling LuRAG from source is not part of the end-user installation process and is reserved for the development team.
+The exact settings layout may vary by Docker Desktop version. See Docker's [Docker Model Runner setup guide](https://docs.docker.com/ai/model-runner/get-started/).
 
-Model runtimes, model weights, and Tesseract are separate dependencies and are not necessarily included in the LuRAG release package.
+### Docker Engine (Linux)
 
----
-
-## 2. Download and Install LuRAG
-
-LuRAG is distributed through the project's GitHub Releases.
-
-1. Open the project's GitHub repository.
-2. Navigate to **Releases**.
-3. Select the version you want.
-4. Download the release asset matching your operating system and CPU architecture.
-5. Follow the platform-specific instructions included with that release.
-
-Do not download the repository source archive as an installation package. Use the official release asset.
-
-The available release assets determine which operating systems and architectures are supported. If an asset for your platform is not listed, that platform is not provided by the release.
-
----
-
-## 3. Install and Configure a Model Runtime
-
-LuRAG requires two model roles:
-
-| Model role | Purpose |
-|---|---|
-| Chat | Generates answers using retrieved evidence |
-| Embedding | Converts document chunks and questions into vectors |
-
-This guide uses [Ollama](https://ollama.com/) as an example.
-
-### Install Ollama
-
-Download and install Ollama for your operating system:
-
-- [Ollama Download](https://ollama.com/download)
-- [Ollama Documentation](https://docs.ollama.com/)
-
-Make sure the Ollama service is running.
-
-Download one chat model and one embedding model. For example:
+Install Docker Engine using Docker's official instructions for your Linux distribution. Then install the Docker Model Runner plugin on Debian/Ubuntu:
 
 ```bash
-ollama pull gemma3:4b
-ollama pull nomic-embed-text
+sudo apt-get update
+sudo apt-get install docker-model-plugin
 ```
 
-These are example models, not fixed requirements. Choose models appropriate for your hardware.
+For RPM-based distributions, consult Docker's [setup guide](https://docs.docker.com/ai/model-runner/get-started/).
 
-To see installed models:
+Verify that Docker Model Runner is available:
 
 ```bash
-ollama list
+docker model version
+docker model status
 ```
 
-Ollama's local API listens on:
+For Docker Engine, host TCP access is enabled by default on port `12434`.
+
+## 2. Download the required models
+
+LuRAG requires two different models:
+
+- **Chat model:** generates the answer.
+- **Embedding model:** converts document passages and questions into vectors for semantic retrieval.
+
+For example, you can download a chat model and an embedding model with:
+
+```bash
+docker model pull ai/smollm2
+docker model pull ai/nomic-embed-text-v1.5
+```
+
+These are example models, not mandatory choices. Select models that fit your computer's RAM/VRAM and performance requirements. You can search for available models in Docker Desktop or use Docker's model catalog.
+
+List the models downloaded on your computer:
+
+```bash
+docker model list
+```
+
+Keep the full model identifiers shown by Docker Model Runner. LuRAG will use those identifiers when selecting models.
+
+## 3. Download and launch LuRAG
+
+1. Open the **Releases** section of this repository.
+2. Download the latest LuRAG package available for your operating system.
+3. Extract the downloaded archive if it is packaged as a ZIP or another archive.
+4. Launch the included LuRAG application using the instructions supplied with that release.
+
+You do not need to install Python, create a virtual environment, download the source code, or build the application to use a prebuilt release.
+
+## 4. Connect LuRAG to Docker Model Runner
+
+LuRAG communicates with Docker Model Runner through its OpenAI-compatible API. For a local host installation, the API is normally available at `http://localhost:12434`.
+
+On first launch, LuRAG creates its configuration and data directory under:
 
 ```text
-http://localhost:11434
+~/LuRAG/
 ```
 
-You can check the model endpoint with:
+The directory contains the configuration file, databases, chats, logs, and other local application data.
 
-```bash
-curl http://localhost:11434/v1/models
-```
-
-Local Ollama requests do not require an API key.
-
----
-
-## 4. Connect LuRAG to Ollama
-
-LuRAG's default model URLs point to Docker Model Runner on port `12434`.
-
-For a standard local Ollama installation, use port `11434` and the following endpoints:
-
-| Setting | Ollama URL |
-|---|---|
-| Chat API | `http://localhost:11434/v1/chat/completions` |
-| Embedding API | `http://localhost:11434/v1/embeddings` |
-
-### Locate the configuration file
-
-Launch LuRAG and enter:
+To locate the configuration file, run this command inside LuRAG:
 
 ```text
 :config path
 ```
 
-This displays the location of the configuration file.
-
-Exit LuRAG using:
-
-```text
-:quit
-```
-
-Open the displayed `config.json` file in a text editor.
-
-Under the `models` object, set the API URLs as follows:
+Exit LuRAG, open the displayed `config.json` file in a text editor, and make sure the `models` section uses these Docker Model Runner endpoints:
 
 ```json
 {
   "models": {
     "embedding": {
       "name": "",
-      "api_url": "http://localhost:11434/v1/embeddings"
+      "api_url": "http://localhost:12434/engines/v1/embeddings"
     },
     "chat": {
       "name": "",
-      "api_url": "http://localhost:11434/v1/chat/completions"
+      "api_url": "http://localhost:12434/engines/v1/chat/completions"
     },
     "jev": {
       "name": "",
@@ -161,24 +131,11 @@ Under the `models` object, set the API URLs as follows:
 }
 ```
 
-**Replace only the existing `models` object. Keep the rest of `config.json` unchanged.**
-
-Leave the model names blank for now. LuRAG will discover the installed models in the next step.
+**Replace only the existing `models` object. Keep the rest of `config.json` unchanged.** Leave the model names blank for now. The endpoint paths above are Docker Model Runner's documented OpenAI-compatible API paths. No API key is required for a local Docker Model Runner instance.
 
 Save the file and launch LuRAG again.
 
-### Why these endpoints work
-
-LuRAG uses the OpenAI-compatible chat completions and embeddings interfaces provided by Ollama.
-
-Official documentation:
-
-- [Ollama OpenAI Compatibility](https://docs.ollama.com/api/openai-compatibility)
-- [Ollama OpenAI-Compatible Embeddings](https://docs.ollama.com/api/openai-embeddings)
-
----
-
-## 5. Discover and Select Models
+## 5. Discover and select your models
 
 At the LuRAG prompt, run:
 
@@ -187,40 +144,25 @@ At the LuRAG prompt, run:
 :model list
 ```
 
-`scan` checks the configured API server for available models.
-
-`list` displays discovered model identifiers.
-
-Select one model for each role using the exact names displayed by `:model list`:
+LuRAG checks the configured API server and displays the model identifiers it discovers. Select one chat model and one embedding model using the exact identifiers shown by `:model list`:
 
 ```text
 :model use chat <chat-model-name>
 :model use embedding <embedding-model-name>
 ```
 
-For example:
+For example, if you downloaded the example models above and those exact identifiers appear in the list:
 
 ```text
-:model use chat gemma3:4b
-:model use embedding nomic-embed-text:latest
+:model use chat ai/smollm2
+:model use embedding ai/nomic-embed-text-v1.5
 ```
 
-Use the actual model identifiers returned by your server. Tags such as `:latest` may be present.
+The model names are saved in the configuration file. Use an embedding model for the embedding role, not a chat model.
 
-Remember:
+## 6. Index a PDF or ZIM archive
 
-- **Chat** generates the final answer.
-- **Embedding** converts document chunks and questions into vectors.
-
-Use an embedding model for the embedding role, not a chat model.
-
-Keep the same embedding model for indexing and subsequent searches. Changing the embedding model after indexing may require regenerating existing vectors.
-
----
-
-## 6. Index Your First Document
-
-LuRAG supports PDF and ZIM files.
+LuRAG supports PDF documents and ZIM archives.
 
 To index a PDF into a database named `medical`:
 
@@ -228,57 +170,39 @@ To index a PDF into a database named `medical`:
 :index "/absolute/path/to/your-document.pdf" medical
 ```
 
-Replace the example path with the actual file path.
-
-Use quotation marks around paths containing spaces.
-
-If you omit the database name:
-
-```text
-:index "/absolute/path/to/your-document.pdf"
-```
-
-LuRAG asks which database to use interactively.
-
 To index a ZIM archive:
 
 ```text
 :index "/absolute/path/to/archive.zim" reference_library
 ```
 
-Indexing extracts and stores document text. It does not generate embeddings; that is the next step.
+Replace the example paths with the actual file paths on your computer. Use quotation marks around paths containing spaces.
 
----
+Indexing extracts and stores document text. It does not generate embeddings; that is a separate step.
 
-## 7. Generate Embeddings
+## 7. Generate embeddings
 
-After indexing, generate embeddings:
+After indexing, generate embeddings for the database:
 
 ```text
 :embed medical
 ```
 
-This sends indexed document chunks to the configured embedding model and stores the returned vectors in the selected database.
+Replace `medical` with the database name you used. Embedding can be resumed: if the operation is interrupted, run the same command again. Existing embeddings are skipped.
 
-Embedding generation is separate from indexing and can be resumed. If interrupted, run the same command again; already-created embeddings are skipped.
+Use the same embedding model for indexing and subsequent searches. If you change the embedding model later, previously generated vectors may need to be regenerated.
 
----
+## 8. Ask questions
 
-## 8. Ask Your First Question
+Once indexing and embedding are complete, type your question directly at the LuRAG prompt. Do not put a colon before a question.
 
-Once indexing and embedding are complete, type a question directly at the prompt.
-
-Do not put a colon before the question.
-
-For example:
+Example:
 
 ```text
 What are the main causes of acute decompensated heart failure?
 ```
 
-LuRAG searches the active chat's database and sends the retrieved passages to the selected chat model.
-
-Answers are intended to be grounded in the indexed material. Always verify important claims against the original sources, especially in medical or other high-stakes contexts.
+LuRAG searches the active chat's selected database and sends the retrieved passages to the chat model. Answers are intended to be grounded in the indexed material. Always verify important information against the original documents, especially for medical or other high-stakes topics. LuRAG is an information and study aid, not a substitute for professional medical judgment.
 
 To display evidence sources after each answer:
 
@@ -292,48 +216,59 @@ To return to answer-only output:
 :mode normal
 ```
 
----
+## 9. Optional PDF OCR
 
-## 9. Useful Commands
+Ordinary PDF text extraction works without OCR. For scanned PDFs or pages that contain images instead of selectable text, LuRAG can optionally use the external Tesseract OCR engine.
 
-### General help
+OCR is **off by default**. Install Tesseract and English language data for your operating system, then enable OCR inside LuRAG:
+
+```text
+:ocr check
+:ocr on
+```
+
+Useful OCR commands:
+
+```text
+:ocr status
+:ocr check
+:ocr on
+:ocr off
+:ocr path executable <path|auto>
+:ocr path tessdata <directory|auto>
+```
+
+OCR is performed during PDF indexing; it is not kept running in the background. LuRAG currently configures English (`eng`) as its OCR language by default.
+
+See the [OCR setup guide](docs/OCR_SETUP.md) for platform-specific installation instructions and troubleshooting.
+
+## 10. Useful commands
+
+### Help and completion
 
 ```text
 :help
-```
-
-For detailed help, append `help` to a command or subcommand:
-
-```text
 :db help
-:db context help
 :config help
-:config answer-mode help
-:ocr path help
+:ocr help
 ```
 
 Press **Tab** to complete commands, subcommands, database names, chat IDs, source names, and supported file paths.
 
-### Databases
+### Databases and sources
 
 ```text
 :db list
 :db use medical
 :db info
 :db find "heart failure"
-:db context 6421 2
-```
-
-### Sources
-
-```text
 :source list
 :source include "Reference.pdf"
 :source exclude "Older edition.pdf"
 :source reset
 ```
 
-Source scope belongs to the active chat. Excluded sources are not used for retrieval.
+Source scope belongs to the active chat. `include` restricts retrieval to selected sources; `exclude` removes selected sources. Exclude takes precedence. `reset` clears both restrictions.
 
 ### Chats
 
@@ -345,166 +280,70 @@ Source scope belongs to the active chat. Excluded sources are not used for retri
 :chat rename cardiology-review
 ```
 
-Chats are saved locally. Each chat retains its own database selection and source scope.
+Chats are saved locally. Each chat retains its database selection and source scope.
 
-### Answer modes
-
-```text
-:config answer-mode medical
-:config answer-mode general
-```
-
-These commands control the answer style.
-
-### Output modes
-
-```text
-:mode normal
-:mode verbose
-:mode debug
-```
-
-| Mode | Output |
-|---|---|
-| Normal | Answer only |
-| Verbose | Answer and evidence sources |
-| Debug | Answer, sources, timing details, and diagnostic logging |
-
-### Other commands
+### Configuration and diagnostics
 
 ```text
 :health
 :config show
 :config path
 :reload
-:clear
 :quit
 ```
 
-`:health` checks configured model endpoints and the selected database structure. It is a diagnostic check, not a complete inference test.
+`:health` checks the configured model endpoints and selected database structure. It is a diagnostic check, not a complete inference test. Indexing, embedding, and asking a first question provide a practical end-to-end check.
 
----
+## Troubleshooting
 
-## 10. PDF OCR Setup
+### Docker Model Runner is unavailable
 
-OCR is optional and disabled by default.
-
-LuRAG can use Tesseract to extract text from scanned PDF pages when normal text extraction is insufficient.
-
-You need:
-
-- Tesseract OCR installed on your operating system.
-- English language data (`eng.traineddata`).
-
-See the separate [PDF OCR Setup Guide](docs/OCR_SETUP.md) for installation instructions and configuration.
-
-Useful commands:
-
-```text
-:ocr check
-:ocr status
-:ocr on
-:ocr off
-```
-
-OCR is performed during indexing when enabled. It does not replace the normal PDF text extraction process.
-
----
-
-## 11. Ollama Compatibility Notes
-
-- Ollama uses port `11434` by default. LuRAG's default URLs use port `12434`, so change both URLs as described above.
-- Local Ollama requests do not need an API key.
-- Both selected models must be downloaded before LuRAG can use them.
-- LuRAG's model discovery checks common model-list endpoints, including `/v1/models` and `/api/tags`.
-- LuRAG currently makes a best-effort `docker model unload` call after some model operations. This is Docker Model Runner-specific. With Ollama, it is not needed; if Docker Model Runner is not installed, the command may print a warning. This does not change the chat or embedding API request itself.
-- Ollama controls the lifecycle of models served by Ollama. Use `ollama ps` to inspect currently loaded models.
-
----
-
-## 12. Troubleshooting
+- Make sure Docker Desktop or Docker Engine is running.
+- Confirm Docker Model Runner is enabled or installed.
+- Run `docker model status` and `docker model version`.
+- On Docker Desktop, make sure host-side TCP support is enabled.
+- Confirm that the API is reachable at `http://localhost:12434`.
 
 ### No models are discovered
 
-1. Confirm that Ollama is running.
-2. Run `ollama list` and confirm both models are installed.
-3. Check that both URLs in `config.json` use port `11434` and the correct endpoint paths.
-4. Restart LuRAG or run `:reload`.
-5. Run `:model scan` again.
+- Run `docker model list` and confirm that both models are downloaded.
+- Check that both LuRAG API URLs use port `12434` and the `/engines/v1/` endpoint paths shown above.
+- Run `:reload`, then `:model scan` and `:model list` again.
 
-### A model is listed but LuRAG cannot find it
+### A model is listed but LuRAG cannot select it
 
-Use the exact model identifier shown by `:model list`, including its tag if present.
+Use the exact model identifier shown by `:model list`, including its namespace and tag if present.
 
 ### Embedding fails
 
-Check that:
+- Confirm that the embedding role points to an embedding model.
+- Confirm that the model is downloaded and available in `docker model list`.
+- Check that the embedding URL ends in `/engines/v1/embeddings`.
 
-- The embedding role points to an embedding model.
-- The model is installed.
-- The embedding URL ends in `/v1/embeddings`.
+### Answers contain little or no useful evidence
 
-### Answers contain no useful evidence
+- Run `:db info` and confirm that the document was indexed into the active database.
+- Confirm that embeddings were generated for that same database.
+- Run `:source list` and check whether the active chat has excluded the source.
+- Use `:mode verbose` to inspect the retrieved evidence.
 
-Check that:
+### OCR is unavailable
 
-- The document was indexed into the active database.
-- Embeddings were generated for that same database.
-- The active chat has not excluded the source.
+OCR is optional and disabled by default. Install Tesseract with English language data, then run `:ocr check`. See the [OCR setup guide](docs/OCR_SETUP.md).
 
-Useful commands:
+## Data location and privacy
 
-```text
-:db info
-:source list
-```
+LuRAG stores its databases, chats, configuration, input history, and logs locally under `~/LuRAG/`. Back up this directory before major maintenance or moving to another computer.
 
-### Tesseract or OCR is unavailable
+When using a local Docker Model Runner instance, model inference runs on your computer. Documents and questions are sent to the configured model API endpoint. Do not expose Docker Model Runner's unauthenticated API port to untrusted networks; keep it limited to trusted local access. If you change LuRAG to use a remote API endpoint, your questions and retrieved document context will be sent to that remote service.
 
-OCR is optional and disabled by default. Follow the [PDF OCR Setup Guide](docs/OCR_SETUP.md).
+## License
 
----
+LuRAG is proprietary software. Use is permitted only under the **LuRAG Personal Non-Commercial License** included with the release. Personal, private, non-commercial use is permitted; commercial use, redistribution, resale, and modification require prior written permission from the copyright holder.
 
-## 13. Data Location and Privacy
+Third-party components remain subject to their respective licenses. The LuRAG license does not replace or override those terms.
 
-LuRAG stores its databases, chats, configuration, and input history locally under:
-
-```text
-~/LuRAG/
-```
-
-The directory typically contains:
-
-```text
-~/LuRAG/
-├── config.json
-├── identity.json
-├── input_history
-├── db/
-├── chats/
-├── logs/
-└── exports/
-```
-
-If you configure a remote model API instead of a local runtime, questions and retrieved document context are sent to that server.
-
-Debug logs may also contain query and diagnostic information.
-
-Back up the `~/LuRAG/` directory before major maintenance or moving to another computer.
-
----
-
-## 14. License
-
-LuRAG is proprietary software developed by **Amir H. Ghafari**.
-
-The software is provided under the **LuRAG Personal Non-Commercial License**.
-
-Use is limited to personal, private, and non-commercial purposes. Commercial use, modification, redistribution, and resale are prohibited without prior written permission from the copyright holder, subject to applicable law.
-
-See the included `LICENSE` file for the complete terms.
-
----
+## Credits
 
 **LuRAG — A Local AI Assistant & Knowledge Base**  
-**Developed by Amir H. Ghafari**
+Developed by **Amir H. Ghafari**.
