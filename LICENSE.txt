@@ -1,0 +1,76 @@
+# LuRAG Personal Non-Commercial License
+
+**Copyright © 2026 Amir H. Ghafari. All rights reserved.**
+
+This software, including its source code, compiled binaries, documentation, and associated materials (collectively, the "Software"), is proprietary software owned by Amir H. Ghafari.
+
+By downloading, installing, accessing, or using the Software, you agree to the following terms:
+
+## 1. Permitted Use
+
+You are granted a limited, non-exclusive, non-transferable, revocable license to:
+
+- Download and install the Software.
+- Use the Software solely for personal, private, and non-commercial purposes.
+- Run the Software on devices under your personal control.
+
+No other rights are granted unless expressly authorized in writing by the copyright holder.
+
+## 2. Restrictions
+
+Without prior written permission from the copyright holder, you may not:
+
+- Modify, alter, adapt, translate, patch, or create derivative versions of the Software.
+- Reverse engineer, decompile, disassemble, or otherwise attempt to derive the source code or internal implementation of the Software, except where such restrictions are prohibited by applicable law.
+- Sell, rent, lease, sublicense, or commercially exploit the Software.
+- Redistribute, republish, share, or publicly provide copies of the Software.
+- Upload the Software to third-party repositories, file-sharing services, or distribution platforms.
+- Distribute modified, adapted, or derivative versions of the Software.
+- Incorporate the Software or its substantial portions into another product or service.
+- Remove or alter copyright notices, ownership statements, or license terms included with the Software.
+
+## 3. Commercial Use
+
+Any commercial use of the Software is prohibited without prior written authorization from the copyright holder.
+
+Commercial use includes, but is not limited to, using the Software as part of a paid service, business operation, commercial product, or revenue-generating activity.
+
+## 4. Ownership and Intellectual Property
+
+The Software is licensed, not sold.
+
+All rights, title, and interest in the Software remain exclusively with Amir H. Ghafari. This license does not transfer ownership or grant any rights beyond those expressly stated herein.
+
+The LuRAG name, logo, branding, and associated visual identity are also reserved by the copyright holder.
+
+## 5. Third-Party Components
+
+The Software may include or depend on third-party libraries, tools, and components.
+
+Such components remain subject to their respective licenses and terms. This license does not override or replace those licenses.
+
+## 6. Termination
+
+This license automatically terminates if you violate any of its terms.
+
+Upon termination, you must stop using the Software and delete all copies in your possession or control, to the extent permitted by applicable law.
+
+## 7. Disclaimer of Warranty
+
+The Software is provided "AS IS", without warranties of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, and non-infringement, to the extent permitted by applicable law.
+
+The copyright holder shall not be liable for any damages arising from the use or inability to use the Software, to the extent permitted by applicable law.
+
+## 8. Permissions and Exceptions
+
+Any permission beyond the scope of this license must be obtained in writing from Amir H. Ghafari.
+
+## 9. Applicable Law
+
+This license is subject to applicable copyright laws and other relevant laws. Any applicable governing law and jurisdiction shall be determined in accordance with applicable legal requirements.
+
+---
+
+**LuRAG — A Local AI Assistant & Knowledge Base**
+
+Developed by Amir H. Ghafari.
